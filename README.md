@@ -2,15 +2,83 @@
 
 基于模板的项目脚手架生成工具，支持交互式和非交互式两种使用方式。
 
-## 目录结构
+## 安装
 
-```
-.
-├── cli/          # CLI 工具源码（Rust）
-└── templates/    # 模板目录
+从 [Releases](https://github.com/jiuyue1123/scaffold/releases) 下载对应平台的可执行文件：
+
+| 平台                | 文件                            |
+| ------------------- | ------------------------------- |
+| Linux x86_64        | `scaffold-linux-x86_64.tar.gz`  |
+| Linux aarch64       | `scaffold-linux-aarch64.tar.gz` |
+| macOS x86_64        | `scaffold-macos-x86_64.tar.gz`  |
+| macOS Apple Silicon | `scaffold-macos-aarch64.tar.gz` |
+| Windows x86_64      | `scaffold-windows-x86_64.zip`   |
+
+解压后将 `scaffold` 可执行文件放入 PATH 即可。
+
+## 快速开始
+
+```bash
+# 1. 拉取模板仓库
+scaffold sync --repo https://github.com/jiuyue1123/scaffold-templates
+
+# 2. 交互式创建项目
+scaffold new
 ```
 
-## 构建
+## 命令
+
+### sync — 同步模板仓库
+
+```bash
+# 首次拉取
+scaffold sync --repo https://github.com/jiuyue1123/scaffold-templates
+
+# 更新到最新
+scaffold sync
+```
+
+### new — 交互式创建项目
+
+```bash
+scaffold new
+```
+
+也可以跳过部分选择步骤：
+
+```bash
+scaffold new web-react ./my-app
+```
+
+### generate — 非交互式创建项目
+
+```bash
+scaffold generate web-react ./my-app \
+  --name my-app \
+  --typescript \
+  --pm pnpm \
+  --modules tailwind,react-router,zustand
+```
+
+### list — 列出可用模板
+
+```bash
+scaffold list
+```
+
+## 模板
+
+模板仓库：https://github.com/jiuyue1123/scaffold-templates
+
+| 模板        | 说明                                       |
+| ----------- | ------------------------------------------ |
+| `web-react` | React + Vite，支持 TypeScript / JavaScript |
+
+可选模块：`tailwind`、`react-router`、`zustand`
+
+详细规范见 [TEMPLATE_SPEC.md](./TEMPLATE_SPEC.md)。
+
+## 从源码构建
 
 ```bash
 cd cli
@@ -18,66 +86,11 @@ cargo build --release
 # 产物：cli/target/release/scaffold
 ```
 
-## 使用
+## 发布新版本
 
-### 交互式（推荐）
-
-```bash
-scaffold new --templates ./templates
-```
-
-也可以直接指定模板 id 和输出目录，跳过对应的选择步骤：
+推送 tag 即可触发 GitHub Actions 自动构建并发布 Releases：
 
 ```bash
-scaffold new web-react ./my-app --templates ./templates
+git tag v0.1.0
+git push origin v0.1.0
 ```
-
-### 非交互式
-
-```bash
-scaffold generate web-react ./my-app \
-  --templates ./templates \
-  --name my-app \
-  --typescript \
-  --pm pnpm \
-  --modules tailwind
-```
-
-````列出可用模板
-
-```bash
-scaffold list --templates ./templates
-````
-
-## 模板
-
-模板位于 `templates/` 目录，每个模板包含：
-
-| 文件          | 说明                      |
-| ------------- | ------------------------- |
-| `meta.json`   | 模板元数据、variants 配置 |
-| `schema.json` | 用户输入字段定义          |
-| `files/`      | 基础模板文件              |
-| `modules/`    | 可选模块                  |
-
-### 内置模板
-
-**web-react** — React + Vite
-
-- TypeScript / JavaScript 可选
-- 包管理器：npm / pnpm / yarn
-- 可选模块：`tailwind`（Tailwind CSS v4）
-
-### 模板变量
-
-文件内容和文件名均支持 [Handlebars](https://handlebarsjs.com/) 语法：
-
-```handlebars
-{{projectName}}
-
-{{#if useTypeScript}}
-  import type { FC } from 'react'
-{{/if}}
-```
-
-详细规范见 [TEMPLATE_SPEC.md](./TEMPLATE_SPEC.md)。
