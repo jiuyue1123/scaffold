@@ -286,8 +286,16 @@ impl Generator {
     }
 
     fn exec_command(&self, command: &str) -> Result<()> {
+        #[cfg(target_os = "windows")]
         let status = std::process::Command::new("cmd")
             .args(["/C", command])
+            .current_dir(&self.output_dir)
+            .status()
+            .with_context(|| format!("执行命令失败: {}", command))?;
+
+        #[cfg(not(target_os = "windows"))]
+        let status = std::process::Command::new("sh")
+            .args(["-c", command])
             .current_dir(&self.output_dir)
             .status()
             .with_context(|| format!("执行命令失败: {}", command))?;
